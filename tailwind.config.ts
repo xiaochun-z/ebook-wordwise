@@ -1,5 +1,4 @@
 import type { Config } from "tailwindcss";
-import flowbite from "flowbite-react/plugin";
 
 const config: Config = {
   darkMode: 'class',
@@ -18,8 +17,5 @@ const config: Config = {
       },
     },
   },
-  plugins: [
-    flowbite,
-  ],
 };
 export default config;
