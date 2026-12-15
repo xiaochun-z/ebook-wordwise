@@ -34,7 +34,8 @@ jobs:
 
       - name: Get version
         id: get_version
-        uses: battila7/get-version-action@v2
+        shell: bash
+        run: echo "version-without-v=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
       - name: setup node
         uses: actions/setup-node@v6
@@ -134,12 +135,10 @@ jobs:
 
       - name: Upload Windows Portable Zip
         if: matrix.platform == 'windows-latest'
-        uses: softprops/action-gh-release@v2
+        shell: bash
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          files: ebook-wordwise-${{ steps.get_version.outputs.version-without-v }}-${{ matrix.target }}-portable.zip
-          tag_name: v${{ steps.get_version.outputs.version-without-v }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "v${{ steps.get_version.outputs.version-without-v }}" "ebook-wordwise-${{ steps.get_version.outputs.version-without-v }}-${{ matrix.target }}-portable.zip" --clobber
 
       - name: Create Arch / CachyOS Package (.pkg.tar.zst)
         if: runner.os == 'Linux'
@@ -172,9 +171,7 @@ jobs:
 
       - name: Upload Arch / CachyOS Package
         if: runner.os == 'Linux'
-        uses: softprops/action-gh-release@v2
+        shell: bash
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          files: ebook-wordwise-${{ steps.get_version.outputs.version-without-v }}-1-*.pkg.tar.zst
-          tag_name: v${{ steps.get_version.outputs.version-without-v }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "v${{ steps.get_version.outputs.version-without-v }}" ebook-wordwise-${{ steps.get_version.outputs.version-without-v }}-1-*.pkg.tar.zst --clobber
