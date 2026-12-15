@@ -91,7 +91,7 @@ jobs:
           key: ${{ runner.os }}-node-modules-${{ hashFiles('**/yarn.lock', '**/package-lock.json') }}
 
       - name: install frontend dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps --include=optional
 
       - name: Change Version
         env:
@@ -121,7 +121,16 @@ jobs:
       - name: Create Windows Portable Zip
         if: matrix.platform == 'windows-latest'
         run: |
-          Compress-Archive -Path src-tauri/target/${{matrix.target}}/release/ebook-wordwise.exe -DestinationPath ebook-wordwise-${{ steps.get_version.outputs.version-without-v }}-${{ matrix.target }}-portable.zip
+          $stage = "portable-stage"
+          if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          $releaseDir = "src-tauri/target/${{matrix.target}}/release"
+          Copy-Item -Path "$releaseDir/ebook-wordwise.exe" -Destination "$stage/"
+          if (Test-Path "$releaseDir/WebView2Loader.dll") {
+            Copy-Item -Path "$releaseDir/WebView2Loader.dll" -Destination "$stage/"
+          }
+          Copy-Item -Path "src-tauri/resources" -Destination "$stage/resources" -Recurse
+          Compress-Archive -Path "$stage/*" -DestinationPath "ebook-wordwise-${{ steps.get_version.outputs.version-without-v }}-${{ matrix.target }}-portable.zip" -Force
 
       - name: Upload Windows Portable Zip
         if: matrix.platform == 'windows-latest'
