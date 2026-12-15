@@ -53,13 +53,13 @@ jobs:
         if: matrix.platform == 'ubuntu-24.04'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libx11-dev libxdo-dev libxcb-shape0-dev libxcb-xfixes0-dev
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libx11-dev libxdo-dev libxcb-shape0-dev libxcb-xfixes0-dev zstd
 
       - name: install dependencies (ubuntu arm)
         if: matrix.platform == 'ubuntu-24.04-arm'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libx11-dev libxdo-dev libxcb-shape0-dev libxcb-xfixes0-dev
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libx11-dev libxdo-dev libxcb-shape0-dev libxcb-xfixes0-dev zstd
 
       - name: import windows certificate
         if: matrix.platform == 'windows-latest'
@@ -139,4 +139,42 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           files: ebook-wordwise-${{ steps.get_version.outputs.version-without-v }}-${{ matrix.target }}-portable.zip
+          tag_name: v${{ steps.get_version.outputs.version-without-v }}
+
+      - name: Create Arch / CachyOS Package (.pkg.tar.zst)
+        if: runner.os == 'Linux'
+        run: |
+          VER="${{ steps.get_version.outputs.version-without-v }}"
+          ARCH=$( [ "${{ matrix.target }}" = "aarch64-unknown-linux-gnu" ] && echo "aarch64" || echo "x86_64" )
+          DEB=$(find "src-tauri/target/${{ matrix.target }}/release/bundle/deb" -name "*.deb" | head -n 1)
+          rm -rf arch-stage
+          mkdir -p arch-stage
+          dpkg-deb -x "$DEB" arch-stage
+          SIZE=$(du -sb arch-stage | awk '{print $1}')
+          BUILD_DATE=$(date +%s)
+          cat > arch-stage/.PKGINFO <<EOF
+          pkgname = ebook-wordwise
+          pkgver = ${VER}-1
+          pkgdesc = Add Word Wise annotations to your ebooks
+          url = https://github.com/xiaochun-z/ebook-wordwise
+          builddate = ${BUILD_DATE}
+          packager = ebook-wordwise CI
+          size = ${SIZE}
+          arch = ${ARCH}
+          license = LGPL-2.1-or-later
+          depend = gtk3
+          depend = webkit2gtk-4.1
+          depend = libayatana-appindicator
+          depend = xz
+          EOF
+          PKG_FILE="ebook-wordwise-${VER}-1-${ARCH}.pkg.tar.zst"
+          tar --zstd -cf "$PKG_FILE" -C arch-stage .PKGINFO usr
+
+      - name: Upload Arch / CachyOS Package
+        if: runner.os == 'Linux'
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          files: ebook-wordwise-${{ steps.get_version.outputs.version-without-v }}-1-*.pkg.tar.zst
           tag_name: v${{ steps.get_version.outputs.version-without-v }}
