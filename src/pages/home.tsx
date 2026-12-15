@@ -99,7 +99,7 @@ export default function Home() {
   };
 
   const default_preview: string =
-    "<p>This is a sample preview for the converted book as a FYI.</p><p>In a verdant field near the airfield, an unexpected abduction took place, just as a capsule containing a rare type of pepper, crucial to the study of sea power, was being transported.</p>";
+    "<p>Under a tranquil twilight sky, an eloquent traveler had deep nostalgia for the ancient labyrinth, yet would not abandon a resilient quest for an ephemeral, serendipitous discovery.</p>";
 
   const [preview, setPreview] = useState(default_preview);
 
