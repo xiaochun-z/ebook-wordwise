@@ -1,4 +1,5 @@
 // use std::io::{self, Write};
+use super::calibre::find_ebook_convert;
 use super::types::ProgressReporter;
 #[cfg(target_os = "windows")]
 use std::os::windows::process::CommandExt;
@@ -12,7 +13,14 @@ pub fn run_command<R: Runtime>(
     _reporter: Option<&ProgressReporter<R>>,
     args: &[&str]
 ) -> Result<String, String> {
-    let mut command = Command::new(name);
+    let resolved = if name == "ebook-convert" {
+        find_ebook_convert()
+            .map(|p| p.to_string_lossy().into_owned())
+            .unwrap_or_else(|| name.to_string())
+    } else {
+        name.to_string()
+    };
+    let mut command = Command::new(&resolved);
     command.args(args);
     #[cfg(target_os = "windows")]
     {

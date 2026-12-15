@@ -1,4 +1,5 @@
 pub mod annotation;
+pub mod calibre;
 pub mod cmd;
 pub mod html;
 pub mod types;

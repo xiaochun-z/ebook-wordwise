@@ -22,9 +22,39 @@ class WorkMesg {
 }
 
 export default function Home() {
+  const [calibreReady, setCalibreReady] = useState(true);
+
+  async function install_calibre() {
+    setWorking(true);
+    setCalibreReady(false);
+    setProgress(0);
+    setWorkMesg(
+      new WorkMesg(
+        "text-blue-800 dark:text-blue-300",
+        "Calibre not found, downloading automatically..."
+      )
+    );
+    await invoke<string>("download_calibre")
+      .then((msg) => {
+        setCalibreReady(true);
+        setWorkMesg(new WorkMesg("text-green-800 dark:text-green-300", msg));
+      })
+      .catch((err) => {
+        setCalibreReady(false);
+        setWorkMesg(
+          new WorkMesg(
+            "text-red-800 dark:text-red-300",
+            `Auto-download Calibre failed: ${err}`
+          )
+        );
+      });
+    setWorking(false);
+  }
+
   async function check_ebook_convert() {
     await invoke<boolean>("check_ebook_convert").then((result) => {
       if (result) {
+        setCalibreReady(true);
         setWorkMesg(
           new WorkMesg(
             "text-green-800 dark:text-green-300",
@@ -32,12 +62,7 @@ export default function Home() {
           )
         );
       } else {
-        setWorkMesg(
-          new WorkMesg(
-            "text-red-800 dark:text-red-300",
-            "Calibre is not detected, please install calibre."
-          )
-        );
+        install_calibre();
       }
     });
   }
@@ -338,6 +363,17 @@ export default function Home() {
             }
             Process
           </button>
+          {!calibreReady && !working && (
+            <button
+              type="button"
+              onClick={install_calibre}
+              className="text-white bg-emerald-600 hover:bg-emerald-700
+                font-medium rounded-lg text-sm px-4 py-2.5 text-center inline-flex
+                items-center dark:bg-emerald-600 dark:hover:bg-emerald-700"
+            >
+              Retry Calibre
+            </button>
+          )}
           <div className="flex items-center">
             <div
               id="message"

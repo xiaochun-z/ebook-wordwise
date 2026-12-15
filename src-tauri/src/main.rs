@@ -5,6 +5,7 @@
 mod shenhe;
 use shenhe::{
     annotation::{ load_dict, load_lemma },
+    calibre::{ download_and_install_calibre, set_calibre_dir },
     cmd::{ ebook_convert_exists, run_command },
     html::{ self, process_text },
     process,
@@ -24,6 +25,11 @@ fn progress_fn<R: Runtime>(progress: f32, tauri_window: &tauri::Window<R>) {
 fn check_ebook_convert() -> Result<bool, String> {
     let exists = ebook_convert_exists();
     Ok(exists)
+}
+
+#[tauri::command]
+async fn download_calibre<R: Runtime>(window: tauri::Window<R>) -> Result<String, String> {
+    download_and_install_calibre(&window).await
 }
 
 #[tauri::command]
@@ -157,6 +163,9 @@ fn setup_data(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
         let app_resource = resource.join(RESOURCE_FOLDER);
         APP_DATA_DIR.set(app_resource.to_string_lossy().into_owned()).ok();
     }
+    if let Ok(local_data) = app.path().app_local_data_dir() {
+        set_calibre_dir(local_data.join("calibre"));
+    }
     Ok(())
 }
 
@@ -166,7 +175,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_shell::init())
         .invoke_handler(
-            tauri::generate_handler![start_job, check_ebook_convert, preview, open_directory]
+            tauri::generate_handler![start_job, check_ebook_convert, download_calibre, preview, open_directory]
         )
         .setup(setup_data)
         .run(tauri::generate_context!())

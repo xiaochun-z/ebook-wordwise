@@ -39,8 +39,8 @@ export default function About() {
                 Powered by Tauri, React, Tailwind CSS, Flowbite, FontAwesome, and Calibre.
               </p>
               <div className="p-3 bg-blue-50 dark:bg-gray-800 rounded-lg text-blue-800 dark:text-blue-300 border border-blue-100 dark:border-gray-700">
-                <span className="font-semibold">Requirement: </span>
-                Please install <Link to="https://calibre-ebook.com/download" target="_blank" className="font-bold underline hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Calibre</Link> before using this program.
+                <span className="font-semibold">Calibre Engine: </span>
+                Downloaded automatically on first launch, or install manually from <Link to="https://calibre-ebook.com/download" target="_blank" className="font-bold underline hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Calibre</Link>.
               </div>
               
               <div className="flex flex-col gap-3 mt-6">
